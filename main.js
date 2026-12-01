@@ -285,7 +285,9 @@
       var venta = reloj.querySelector('[data-entradas-estado]');
       if (venta && sinAnunciar) venta.textContent = 'Por anunciar';
       // la fecha grande de la portada va en el color de la fiesta cuando ya se conoce
-      if (corta) corta.style.color = fiesta && fiesta.color ? fiesta.color : '';
+      if (corta) corta.style.color = fiesta && fiesta.color ? (fiesta.color2 ? fiesta.colorTexto : fiesta.color) : '';
+      // con dos colores (Cotillón) el rojo no se lee sobre el vídeo: cifras en crema con sombra roja y verde (Ji, 2/12/2026)
+      if (corta) corta.style.textShadow = fiesta && fiesta.color2 ? '0.05em 0.05em 0 ' + fiesta.color + ', 0.1em 0.1em 0 ' + fiesta.color2 : '';
       // la pegatina de lima de la portada es solo de la Ácido Edition
       // y el nombre del sabor va en una pegatina con su color (la rodaja de lima, solo en la Ácido)
       var sello = document.querySelector('[data-portada-sabor]');
