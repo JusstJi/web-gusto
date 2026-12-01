@@ -95,8 +95,8 @@
     // Ji (16/11/2026): Amargo, verde claro del fondo del sabor, música urbana. Entradas en Fourvenues desde el 17/11/2026
     { fecha: '2026-11-20', sabor: 'Amargo', color: '#82AC40', colorTexto: '#1C2A0B', nombreColor: 'verde', enlace: '/la-carta', entradas: 'https://www.fourvenues.com/alvaro-de-los-mozos2/events/gusto-amargo-20-11-2026-XXAR' },
     // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), desde las 00:30. Dorado de las bolas del cartel.
-    // Entradas: Ji pasará el enlace (añadir entradas: '...'). Hora de cierre sin confirmar.
-    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#E9C46A', colorTexto: '#2A1606', nombreColor: 'dorado', enlace: '/la-carta' }
+    // Entradas en Fourvenues (Ji, 2/12/2026). Hora de cierre sin confirmar.
+    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#E9C46A', colorTexto: '#2A1606', nombreColor: 'dorado', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
   ];
   // Viernes de Gusto se celebra cada dos viernes en New La Miel (Ji, 16/10/2026).
   // Las fechas que no están en FIESTAS salen con el sabor por desvelar.
