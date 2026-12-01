@@ -94,9 +94,9 @@
     { fecha: '2026-10-30', sabor: 'Ácido', color: '#E3CF0E', colorTexto: '#232A0F', nombreColor: 'amarillo ácido', enlace: '/la-carta' },
     // Ji (16/11/2026): Amargo, verde claro del fondo del sabor, música urbana. Entradas en Fourvenues desde el 17/11/2026
     { fecha: '2026-11-20', sabor: 'Amargo', color: '#82AC40', colorTexto: '#1C2A0B', nombreColor: 'verde', enlace: '/la-carta', entradas: 'https://www.fourvenues.com/alvaro-de-los-mozos2/events/gusto-amargo-20-11-2026-XXAR' },
-    // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), desde las 00:30. Dorado de las bolas del cartel.
+    // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), desde las 00:30. Rojo y verde de Navidad, como el cartel (Ji).
     // Entradas en Fourvenues (Ji, 2/12/2026). Hora de cierre sin confirmar.
-    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#E9C46A', colorTexto: '#2A1606', nombreColor: 'dorado', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
+    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#D93340', colorTexto: '#FFF4E4', color2: '#1E7A3A', nombreColor: 'rojo y verde', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
   ];
   // Viernes de Gusto se celebra cada dos viernes en New La Miel (Ji, 16/10/2026).
   // Las fechas que no están en FIESTAS salen con el sabor por desvelar.
@@ -298,6 +298,8 @@
           nombre.textContent = fiesta.sabor;
           nombre.style.background = fiesta.color || '';
           nombre.style.color = fiesta.colorTexto || '';
+          // segundo color (el Cotillón: rojo y verde) como sombra de la pegatina
+          nombre.style.boxShadow = fiesta.color2 ? '0.16em 0.16em 0 ' + fiesta.color2 : '';
         }
       }
       // Botón de compra en la portada, en el color de la fiesta; solo si está anunciada y tiene enlace de entradas (Ji, 17/11/2026)
@@ -316,12 +318,14 @@
       // Si ya sabemos el color de la fiesta, va en una pegatina al lado de la fecha
       // y tiñe la comanda (banda de arriba, subrayado y cifras) con ese color
       reloj.classList.toggle('comanda-hoy--color', !!(fiesta && fiesta.color));
+      reloj.classList.toggle('comanda-hoy--dos-colores', !!(fiesta && fiesta.color2));
+      if (fiesta && fiesta.color2) reloj.style.setProperty('--color2', fiesta.color2);
       if (fiesta && fiesta.color) reloj.style.setProperty('--color', fiesta.color);
       else reloj.style.removeProperty('--color');
       if (fiesta && fiesta.color) {
         var muestra = document.createElement('span');
         muestra.className = 'reloj__color';
-        muestra.style.background = fiesta.color;
+        muestra.style.background = fiesta.color2 ? 'linear-gradient(135deg, ' + fiesta.color + ' 50%, ' + fiesta.color2 + ' 50%)' : fiesta.color;
         muestra.title = 'Color de la fiesta: ' + fiesta.nombreColor;
         muestra.setAttribute('role', 'img');
         muestra.setAttribute('aria-label', 'Color: ' + fiesta.nombreColor);
