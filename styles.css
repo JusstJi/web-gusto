@@ -660,9 +660,12 @@ p { margin: 0; text-wrap: pretty; }
 .plato--umami { --c: var(--sabor-tinta); background: var(--sabor); color: var(--sabor-tinta); }
 .plato--acido { --c: #232A0F; background: #E3CF0E; color: #232A0F; }
 .plato--acido .chef__foto { box-shadow: 0 0 0 2px #232A0F; }
-.plato--proximo { --c: #1C2A0B; background: #82AC40; color: #1C2A0B; }
+.plato--proximo { --c: #2A1606; background: #E9C46A; color: #2A1606; }
 .plato--proximo a:not(.probar) { color: inherit; }
-.plato--proximo .chef__foto { box-shadow: 0 0 0 2px #1C2A0B; }
+.plato--proximo .chef__foto { box-shadow: 0 0 0 2px #2A1606; }
+.plato--amargo { --c: #1C2A0B; background: #82AC40; color: #1C2A0B; }
+.plato--amargo a:not(.probar) { color: inherit; }
+.plato--amargo .chef__foto { box-shadow: 0 0 0 2px #1C2A0B; }
 .plato--limon { --c: var(--limon); }
 .plato--verde { --c: var(--verde); }
 .plato__cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
