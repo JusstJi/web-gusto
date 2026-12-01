@@ -30,7 +30,7 @@
   /* ---------- Estado de la edición según la fecha ---------- */
   var EDICION = {
     inicio: new Date('2027-01-01T00:30:00+01:00'),
-    fin: new Date('2027-01-01T06:00:00+01:00')
+    fin: new Date('2027-01-01T08:00:00+01:00')
   };
 
   function actualizarEdicion() {
@@ -94,9 +94,9 @@
     { fecha: '2026-10-30', sabor: 'Ácido', color: '#E3CF0E', colorTexto: '#232A0F', nombreColor: 'amarillo ácido', enlace: '/la-carta' },
     // Ji (16/11/2026): Amargo, verde claro del fondo del sabor, música urbana. Entradas en Fourvenues desde el 17/11/2026
     { fecha: '2026-11-20', sabor: 'Amargo', color: '#82AC40', colorTexto: '#1C2A0B', nombreColor: 'verde', enlace: '/la-carta', entradas: 'https://www.fourvenues.com/alvaro-de-los-mozos2/events/gusto-amargo-20-11-2026-XXAR' },
-    // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), desde las 00:30. Rojo y verde de Navidad, como el cartel (Ji).
-    // Entradas en Fourvenues (Ji, 2/12/2026). Hora de cierre sin confirmar.
-    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#D93340', colorTexto: '#FFF4E4', color2: '#1E7A3A', nombreColor: 'rojo y verde', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
+    // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), de 00:30 a 08:00 (Ji). Rojo y verde de Navidad, como el cartel (Ji).
+    // Entradas en Fourvenues (Ji, 2/12/2026). Cierre a las 08:00 (Ji).
+    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], horas: 7.5, color: '#D93340', colorTexto: '#FFF4E4', color2: '#1E7A3A', nombreColor: 'rojo y verde', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
   ];
   // Viernes de Gusto se celebra cada dos viernes en New La Miel (Ji, 16/10/2026).
   // Las fechas que no están en FIESTAS salen con el sabor por desvelar.
@@ -269,7 +269,7 @@
       var fiesta = FIESTAS.filter(function (x) { return x.fecha === c; })[0];
       var hIni = fiesta && fiesta.inicio ? fiesta.inicio : [0, 0];
       empieza = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1, hIni[0], hIni[1]).getTime();
-      acaba = empieza + 4.5 * 3600000;
+      acaba = empieza + (fiesta && fiesta.horas ? fiesta.horas : 4.5) * 3600000;
       var diasCortos = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       var diasLargos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
       var fecha = reloj.querySelector('[data-reloj-fecha]');
