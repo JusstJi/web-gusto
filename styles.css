@@ -486,6 +486,11 @@ p { margin: 0; text-wrap: pretty; }
 .comanda-hoy--color .reloj__etiqueta { box-shadow: inset 0 -0.45em var(--color); }
 .comanda-hoy--color .boton:hover { background: var(--color); border-color: var(--tinta); }
 .comanda-hoy--color { box-shadow: inset 0 -0.5rem var(--color); }
+/* Cotillón: rayas rojas y verdes como el cartel */
+.comanda-hoy--dos-colores .comanda-hoy__cabeza { background: repeating-linear-gradient(-45deg, var(--color) 0 14px, var(--color2) 14px 28px); color: #FFF4E4; text-shadow: 0 1px 0 rgb(0 0 0 / 0.45); }
+.comanda-hoy--dos-colores { box-shadow: inset 0 -0.5rem var(--color2); }
+.comanda-fiesta--dos-colores .comanda-fiesta__banda { background: repeating-linear-gradient(-45deg, var(--color) 0 12px, var(--color2) 12px 24px); }
+.ticket--dos-colores { box-shadow: inset 0 0.6rem var(--color2); }
 .comanda-hoy__lineas { margin: 0.6rem 0 0; display: grid; gap: 0.15rem; }
 .comanda-hoy__lineas div, .lineas-puntos div { display: flex; align-items: baseline; gap: 0.5rem; }
 .comanda-hoy__lineas div::after, .lineas-puntos div::after {
@@ -660,9 +665,12 @@ p { margin: 0; text-wrap: pretty; }
 .plato--umami { --c: var(--sabor-tinta); background: var(--sabor); color: var(--sabor-tinta); }
 .plato--acido { --c: #232A0F; background: #E3CF0E; color: #232A0F; }
 .plato--acido .chef__foto { box-shadow: 0 0 0 2px #232A0F; }
-.plato--proximo { --c: #1C2A0B; background: #82AC40; color: #1C2A0B; }
+.plato--proximo { --c: #FFF4E4; background: linear-gradient(#1E7A3A 0 0) top / 100% 0.7rem no-repeat, #D93340; color: #FFF4E4; }
 .plato--proximo a:not(.probar) { color: inherit; }
-.plato--proximo .chef__foto { box-shadow: 0 0 0 2px #1C2A0B; }
+.plato--proximo .chef__foto { box-shadow: 0 0 0 2px #FFF4E4; }
+.plato--amargo { --c: #1C2A0B; background: #82AC40; color: #1C2A0B; }
+.plato--amargo a:not(.probar) { color: inherit; }
+.plato--amargo .chef__foto { box-shadow: 0 0 0 2px #1C2A0B; }
 .plato--limon { --c: var(--limon); }
 .plato--verde { --c: var(--verde); }
 .plato__cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }

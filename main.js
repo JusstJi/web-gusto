@@ -29,8 +29,8 @@
 
   /* ---------- Estado de la edición según la fecha ---------- */
   var EDICION = {
-    inicio: new Date('2026-11-21T00:00:00+01:00'),
-    fin: new Date('2026-11-21T04:30:00+01:00')
+    inicio: new Date('2027-01-01T00:30:00+01:00'),
+    fin: new Date('2027-01-01T06:00:00+01:00')
   };
 
   function actualizarEdicion() {
@@ -49,13 +49,13 @@
         }
       });
       document.querySelectorAll('[data-pasada]').forEach(function (p) { p.hidden = false; });
-      if (cuando) cuando.textContent = 'Se sirvió el viernes 20 de noviembre';
+      if (cuando) cuando.textContent = 'Se sirvió en Nochevieja';
       return;
     }
 
-    var mismoDia = ahora.toDateString() === new Date('2026-11-20T12:00:00+01:00').toDateString();
+    var mismoDia = ahora.toDateString() === new Date('2026-12-31T12:00:00+01:00').toDateString();
     if (mismoDia || ahora >= EDICION.inicio) {
-      if (cuando) cuando.textContent = ahora >= EDICION.inicio ? 'Sirviéndose ahora' : 'Esta noche · viernes 20';
+      if (cuando) cuando.textContent = ahora >= EDICION.inicio ? 'Sirviéndose ahora' : 'Esta noche · Nochevieja';
       if (corto) corto.textContent = ahora >= EDICION.inicio ? 'Ahora' : 'Esta noche';
     }
   }
@@ -93,7 +93,10 @@
     // Ji (27/10/2026): anunciada con su cartel; amarillo del cartel
     { fecha: '2026-10-30', sabor: 'Ácido', color: '#E3CF0E', colorTexto: '#232A0F', nombreColor: 'amarillo ácido', enlace: '/la-carta' },
     // Ji (16/11/2026): Amargo, verde claro del fondo del sabor, música urbana. Entradas en Fourvenues desde el 17/11/2026
-    { fecha: '2026-11-20', sabor: 'Amargo', color: '#82AC40', colorTexto: '#1C2A0B', nombreColor: 'verde', enlace: '/la-carta', entradas: 'https://www.fourvenues.com/alvaro-de-los-mozos2/events/gusto-amargo-20-11-2026-XXAR' }
+    { fecha: '2026-11-20', sabor: 'Amargo', color: '#82AC40', colorTexto: '#1C2A0B', nombreColor: 'verde', enlace: '/la-carta', entradas: 'https://www.fourvenues.com/alvaro-de-los-mozos2/events/gusto-amargo-20-11-2026-XXAR' },
+    // Ji (2/12/2026): Nochevieja, «Cotillón Edition», jueves 31 (fuera del ritmo de los viernes), desde las 00:30. Rojo y verde de Navidad, como el cartel (Ji).
+    // Entradas en Fourvenues (Ji, 2/12/2026). Hora de cierre sin confirmar.
+    { fecha: '2026-12-31', sabor: 'Cotillón', inicio: [0, 30], color: '#D93340', colorTexto: '#FFF4E4', color2: '#1E7A3A', nombreColor: 'rojo y verde', enlace: '/la-carta', entradas: 'https://site.fourvenues.com/es/new-la-miel1/events/gusto-new-year-edition-31-12-2026-10UX' }
   ];
   // Viernes de Gusto se celebra cada dos viernes en New La Miel (Ji, 16/10/2026).
   // Las fechas que no están en FIESTAS salen con el sabor por desvelar.
@@ -103,13 +106,17 @@
 
   // Fechas de fiesta en orden: las de cada dos viernes más las que Ji anuncia fuera de ese ritmo
   // (el 20/11/2026 cae fuera). Devuelve la primera cuyo final (sábado 04:30) sea posterior a «t».
+  // Si hay una fiesta anunciada por delante, manda esa: los viernes del ritmo sin anunciar no la tapan
+  // (Ji, 2/12/2026: el Cotillón del 31/12 es la próxima aunque haya viernes antes sin fiesta anunciada).
   function siguienteFiesta(t) {
-    var f = new Date(CADA_DOS_VIERNES_DESDE + 'T12:00:00');
-    while (finDe(f) <= t) f.setDate(f.getDate() + 14);
+    var anunciada = null;
     FIESTAS.forEach(function (x) {
       var d = new Date(x.fecha + 'T12:00:00');
-      if (finDe(d) > t && d < f) f = d;
+      if (finDe(d) > t && (!anunciada || d < anunciada)) anunciada = d;
     });
+    if (anunciada) return new Date(anunciada);
+    var f = new Date(CADA_DOS_VIERNES_DESDE + 'T12:00:00');
+    while (finDe(f) <= t) f.setDate(f.getDate() + 14);
     return new Date(f);
   }
   function finDe(f) { return new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1, 4, 30).getTime(); }
@@ -257,11 +264,14 @@
 
     function buscar(t) {
       var f = siguienteFiesta(t);
-      empieza = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1, 0, 0).getTime();
-      acaba = empieza + 4.5 * 3600000;
       viernes = f;
       var c = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
       var fiesta = FIESTAS.filter(function (x) { return x.fecha === c; })[0];
+      var hIni = fiesta && fiesta.inicio ? fiesta.inicio : [0, 0];
+      empieza = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1, hIni[0], hIni[1]).getTime();
+      acaba = empieza + 4.5 * 3600000;
+      var diasCortos = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      var diasLargos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
       var fecha = reloj.querySelector('[data-reloj-fecha]');
       var corta = document.querySelector('[data-portada-fecha]');
       // Mientras Ji no anuncia la siguiente fiesta (no está en FIESTAS) no se enseña su fecha: sale «???» (Ji, 3/11/2026)
@@ -269,13 +279,15 @@
       // Con la fiesta anunciada, la portada lleva la cuenta atrás en grande y la fecha encima (Ji, 16/11/2026)
       if (corta) corta.textContent = sinAnunciar ? '???' : '';
       var cuandoPortada = document.querySelector('[data-portada-cuando]');
-      if (cuandoPortada) cuandoPortada.textContent = sinAnunciar ? 'Próxima' : 'Próxima · Vie ' + dos(f.getDate()) + '.' + dos(f.getMonth() + 1);
+      if (cuandoPortada) cuandoPortada.textContent = sinAnunciar ? 'Próxima' : 'Próxima · ' + diasCortos[f.getDay()] + ' ' + dos(f.getDate()) + '.' + dos(f.getMonth() + 1);
       portadaCuenta = corta && !sinAnunciar ? corta : null;
       reloj.classList.toggle('comanda-hoy--sin-anunciar', sinAnunciar);
       var venta = reloj.querySelector('[data-entradas-estado]');
       if (venta && sinAnunciar) venta.textContent = 'Por anunciar';
       // la fecha grande de la portada va en el color de la fiesta cuando ya se conoce
-      if (corta) corta.style.color = fiesta && fiesta.color ? fiesta.color : '';
+      if (corta) corta.style.color = fiesta && fiesta.color ? (fiesta.color2 ? fiesta.colorTexto : fiesta.color) : '';
+      // con dos colores (Cotillón) el rojo no se lee sobre el vídeo: cifras en crema con sombra roja y verde (Ji, 2/12/2026)
+      if (corta) corta.style.textShadow = fiesta && fiesta.color2 ? '0.05em 0.05em 0 ' + fiesta.color + ', 0.1em 0.1em 0 ' + fiesta.color2 : '';
       // la pegatina de lima de la portada es solo de la Ácido Edition
       // y el nombre del sabor va en una pegatina con su color (la rodaja de lima, solo en la Ácido)
       var sello = document.querySelector('[data-portada-sabor]');
@@ -288,6 +300,8 @@
           nombre.textContent = fiesta.sabor;
           nombre.style.background = fiesta.color || '';
           nombre.style.color = fiesta.colorTexto || '';
+          // segundo color (el Cotillón: rojo y verde) como sombra de la pegatina
+          nombre.style.boxShadow = fiesta.color2 ? '0.16em 0.16em 0 ' + fiesta.color2 : '';
         }
       }
       // Botón de compra en la portada, en el color de la fiesta; solo si está anunciada y tiene enlace de entradas (Ji, 17/11/2026)
@@ -301,17 +315,19 @@
           compra.style.color = fiesta.colorTexto || '';
         }
       }
-      fecha.textContent = sinAnunciar ? '??? · Fecha y sabor por desvelar' : 'Viernes ' + f.getDate() + ' de ' + mesesLargos[f.getMonth()] +
+      fecha.textContent = sinAnunciar ? '??? · Fecha y sabor por desvelar' : diasLargos[f.getDay()] + ' ' + f.getDate() + ' de ' + mesesLargos[f.getMonth()] +
         ' · ' + (fiesta.sabor || 'sabor por desvelar');
       // Si ya sabemos el color de la fiesta, va en una pegatina al lado de la fecha
       // y tiñe la comanda (banda de arriba, subrayado y cifras) con ese color
       reloj.classList.toggle('comanda-hoy--color', !!(fiesta && fiesta.color));
+      reloj.classList.toggle('comanda-hoy--dos-colores', !!(fiesta && fiesta.color2));
+      if (fiesta && fiesta.color2) reloj.style.setProperty('--color2', fiesta.color2);
       if (fiesta && fiesta.color) reloj.style.setProperty('--color', fiesta.color);
       else reloj.style.removeProperty('--color');
       if (fiesta && fiesta.color) {
         var muestra = document.createElement('span');
         muestra.className = 'reloj__color';
-        muestra.style.background = fiesta.color;
+        muestra.style.background = fiesta.color2 ? 'linear-gradient(135deg, ' + fiesta.color + ' 50%, ' + fiesta.color2 + ' 50%)' : fiesta.color;
         muestra.title = 'Color de la fiesta: ' + fiesta.nombreColor;
         muestra.setAttribute('role', 'img');
         muestra.setAttribute('aria-label', 'Color: ' + fiesta.nombreColor);
@@ -375,8 +391,11 @@
     var dias = Math.round((primera.fecha - hoy) / 86400000);
     cuenta.querySelector('[data-cuenta-numero]').innerHTML = dias === 0 ? '¡Es esta noche!' :
       (dias === 1 ? '¡Mañana!' : 'Faltan <strong>' + dias + '</strong> días');
-    cuenta.querySelector('[data-cuenta-fecha]').textContent = 'Viernes ' + primera.fecha.getDate() + ' de ' + mesesLargos[primera.fecha.getMonth()] +
-      ' · ' + (primera.sabor ? primera.sabor : 'sabor por desvelar') + ' · 00:00';
+    var fp = FIESTAS.filter(function (x) { return x.sabor && x.sabor === primera.sabor; })[0];
+    var hora = fp && fp.inicio ? String(fp.inicio[0]).padStart(2, '0') + ':' + String(fp.inicio[1]).padStart(2, '0') : '00:00';
+    cuenta.querySelector('[data-cuenta-fecha]').textContent = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][primera.fecha.getDay()] + ' ' +
+      primera.fecha.getDate() + ' de ' + mesesLargos[primera.fecha.getMonth()] +
+      ' · ' + (primera.sabor ? primera.sabor : 'sabor por desvelar') + ' · ' + hora;
     cuenta.hidden = false;
   }
 
@@ -398,10 +417,12 @@
     // Solo se marca hasta la próxima fiesta, en incógnito; las siguientes se suben cuando se acercan (Ji, 19/10/2026)
     var proxima = siguienteFiesta(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime());
     var claveProxima = clave(proxima.getFullYear(), proxima.getMonth(), proxima.getDate());
+    var proximaAnunciada = FIESTAS.some(function (x) { return x.fecha === claveProxima; });
     function toca(a, m, d) {
       var dias = Math.round((new Date(a, m, d, 12) - inicioCiclo) / 86400000);
       // los viernes ya pasados que no están en FIESTAS no se marcan (p. ej. el 13/11, que no hubo fiesta)
-      return dias >= 0 && dias % 14 === 0 && clave(a, m, d) <= claveProxima && clave(a, m, d) >= claveHoy;
+      // con la próxima fiesta ya anunciada, los viernes sin anunciar de antes no salen como sorpresa (Ji, 2/12/2026)
+      return dias >= 0 && dias % 14 === 0 && clave(a, m, d) <= claveProxima && clave(a, m, d) >= claveHoy && !proximaAnunciada;
     }
     function clave(a, m, d) { return a + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
     function mesDe(i) { var m = PRIMER_MES[1] + i; return [PRIMER_MES[0] + Math.floor(m / 12), m % 12]; }
@@ -433,7 +454,7 @@
           hayFiesta = true;
           clases.push('dia-gusto');
           if (!fiesta.sabor) clases.push(fiesta.color ? 'dia-color' : 'dia-sorpresa');
-          html += '<td class="' + clases.join(' ') + '"' + (fiesta.color ? (fiesta.sabor ? ' style="--fc:' + fiesta.color + ';--ft:' + fiesta.colorTexto + '"' : ' style="--c:' + fiesta.color + '"') : '') + '><a href="' + fiesta.enlace + '" aria-label="' + d + ' de ' + nombres[m].toLowerCase() + ': Viernes de Gusto, ' + (fiesta.sabor || 'sabor por desvelar') + '">' + d + '<span aria-hidden="true">' + (fiesta.sabor || '¿?') + '</span></a></td>';
+          html += '<td class="' + clases.join(' ') + '"' + (fiesta.color ? (fiesta.sabor ? ' style="--fc:' + fiesta.color + ';--ft:' + fiesta.colorTexto + '"' : ' style="--c:' + fiesta.color + '"') : '') + '><a href="' + fiesta.enlace + '" aria-label="' + d + ' de ' + nombres[m].toLowerCase() + ': ' + (fiesta.sabor === 'Cotillón' ? 'Nochevieja de Gusto, ' : 'Viernes de Gusto, ') + (fiesta.sabor || 'sabor por desvelar') + '">' + d + '<span aria-hidden="true">' + (fiesta.sabor || '¿?') + '</span></a></td>';
         } else {
           html += '<td' + (clases.length ? ' class="' + clases.join(' ') + '"' : '') + (c === claveHoy ? ' aria-current="date"' : '') + '>' + d + '</td>';
         }
